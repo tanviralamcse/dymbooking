@@ -1,0 +1,596 @@
+import React, { useState, useEffect } from 'react';
+import { Calendar, Clock, User, Mail, Building, LogOut, Plus, Edit3, Save, X } from 'lucide-react';
+
+const App = () => {
+  const [user, setUser] = useState(null);
+  const [page, setPage] = useState('login');
+  const [businessName, setBusinessName] = useState('');
+  const apiUrl = 'http://localhost:8000/api';
+
+  // Mock localStorage functionality using React state
+  const [storage, setStorage] = useState({});
+
+  const setItem = (key, value) => {
+    setStorage(prev => ({ ...prev, [key]: value }));
+  };
+
+  const getItem = (key) => {
+    return storage[key];
+  };
+
+  const removeItem = (key) => {
+    setStorage(prev => {
+      const newStorage = { ...prev };
+      delete newStorage[key];
+      return newStorage;
+    });
+  };
+
+  // Restore user from storage
+  useEffect(() => {
+    const storedUser = getItem('user');
+    if (storedUser) {
+      const parsedUser = JSON.parse(storedUser);
+      setUser(parsedUser);
+      setPage(parsedUser.role === 'super' ? 'superAdmin' : 'vendorAdmin');
+    }
+  }, [storage]);
+
+  // Login Component
+  const Login = () => {
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [loading, setLoading] = useState(false);
+
+    const handleLogin = async () => {
+      setLoading(true);
+      try {
+        // Mock API call - replace with actual axios call
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        const userData = { token: 'mock-token', role: email.includes('admin') ? 'super' : 'vendor' };
+        setUser(userData);
+        setItem('user', JSON.stringify(userData));
+        setPage(userData.role === 'super' ? 'superAdmin' : 'vendorAdmin');
+      } catch (error) {
+        alert('Login failed');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 flex items-center justify-center p-4">
+        <div className="w-full max-w-md">
+          <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
+            <div className="text-center mb-8">
+              <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-full mb-4">
+                <Calendar className="w-8 h-8 text-blue-600" />
+              </div>
+              <h1 className="text-2xl font-bold text-gray-900 mb-2">Welcome Back</h1>
+              <p className="text-gray-600">Sign in to your account</p>
+            </div>
+
+            <div className="space-y-6">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                  <input
+                    type="email"
+                    placeholder="Enter your email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                <input
+                  type="password"
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                />
+              </div>
+
+              <button
+                onClick={handleLogin}
+                disabled={loading}
+                className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-3 rounded-xl font-medium hover:from-blue-700 hover:to-indigo-700 transform hover:scale-[1.02] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {loading ? 'Signing in...' : 'Sign In'}
+              </button>
+
+              <div className="flex space-x-3">
+                <button
+                  onClick={() => setPage('register')}
+                  className="flex-1 bg-gray-100 text-gray-700 py-3 rounded-xl font-medium hover:bg-gray-200 transition-colors"
+                >
+                  Register
+                </button>
+                <button
+                  onClick={() => setPage('booking')}
+                  className="flex-1 bg-gray-100 text-gray-700 py-3 rounded-xl font-medium hover:bg-gray-200 transition-colors"
+                >
+                  Book Slot
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // Register Component
+  const Register = () => {
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [business, setBusiness] = useState('');
+    const [loading, setLoading] = useState(false);
+
+    const handleRegister = async () => {
+      setLoading(true);
+      try {
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        const userData = { token: 'mock-token', role: 'vendor' };
+        setUser(userData);
+        setItem('user', JSON.stringify(userData));
+        setBusinessName(business);
+        setPage('vendorAdmin');
+      } catch (error) {
+        alert('Registration failed');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-emerald-50 flex items-center justify-center p-4">
+        <div className="w-full max-w-md">
+          <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
+            <div className="text-center mb-8">
+              <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-4">
+                <Building className="w-8 h-8 text-green-600" />
+              </div>
+              <h1 className="text-2xl font-bold text-gray-900 mb-2">Create Account</h1>
+              <p className="text-gray-600">Start managing your bookings</p>
+            </div>
+
+            <div className="space-y-6">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                <input
+                  type="email"
+                  placeholder="Enter your email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                <input
+                  type="password"
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Business Name</label>
+                <input
+                  type="text"
+                  placeholder="Enter your business name"
+                  value={business}
+                  onChange={(e) => setBusiness(e.target.value)}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all"
+                />
+              </div>
+
+              <button
+                onClick={handleRegister}
+                disabled={loading}
+                className="w-full bg-gradient-to-r from-green-600 to-emerald-600 text-white py-3 rounded-xl font-medium hover:from-green-700 hover:to-emerald-700 transform hover:scale-[1.02] transition-all duration-200 disabled:opacity-50"
+              >
+                {loading ? 'Creating Account...' : 'Create Account'}
+              </button>
+
+              <button
+                onClick={() => setPage('login')}
+                className="w-full bg-gray-100 text-gray-700 py-3 rounded-xl font-medium hover:bg-gray-200 transition-colors"
+              >
+                Back to Login
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // Super Admin Panel
+  const SuperAdminPanel = () => {
+    const [businesses] = useState([
+      { id: 1, name: 'Coffee Shop', email: 'coffee@example.com', is_active: true },
+      { id: 2, name: 'Hair Salon', email: 'salon@example.com', is_active: false },
+      { id: 3, name: 'Fitness Center', email: 'fitness@example.com', is_active: true }
+    ]);
+
+    const logout = () => {
+      setUser(null);
+      removeItem('user');
+      setPage('login');
+    };
+
+    return (
+      <div className="min-h-screen bg-gray-50 p-4">
+        <div className="max-w-6xl mx-auto">
+          <div className="bg-white rounded-2xl shadow-lg p-8">
+            <div className="flex items-center justify-between mb-8">
+              <div>
+                <h1 className="text-3xl font-bold text-gray-900">Super Admin Panel</h1>
+                <p className="text-gray-600 mt-2">Manage all businesses and their status</p>
+              </div>
+              <button
+                onClick={logout}
+                className="flex items-center space-x-2 bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-xl transition-colors"
+              >
+                <LogOut className="w-5 h-5" />
+                <span>Logout</span>
+              </button>
+            </div>
+
+            <div className="bg-gray-50 rounded-xl p-6">
+              <h2 className="text-xl font-semibold text-gray-900 mb-6">Business Management</h2>
+              <div className="space-y-4">
+                {businesses.map(business => (
+                  <div key={business.id} className="bg-white rounded-xl p-4 flex items-center justify-between shadow-sm border border-gray-100">
+                    <div className="flex items-center space-x-4">
+                      <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                        <Building className="w-6 h-6 text-blue-600" />
+                      </div>
+                      <div>
+                        <h3 className="font-semibold text-gray-900">{business.name}</h3>
+                        <p className="text-gray-600 text-sm">{business.email}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-3">
+                      <span className={`px-3 py-1 rounded-full text-sm font-medium ${business.is_active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                        {business.is_active ? 'Active' : 'Inactive'}
+                      </span>
+                      <button
+                        className={`px-4 py-2 rounded-xl font-medium transition-colors ${business.is_active 
+                          ? 'bg-red-100 text-red-700 hover:bg-red-200' 
+                          : 'bg-green-100 text-green-700 hover:bg-green-200'}`}
+                      >
+                        {business.is_active ? 'Deactivate' : 'Activate'}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // Vendor Admin Panel
+  const VendorAdminPanel = () => {
+    const [slots, setSlots] = useState([
+      { id: 1, time: '2025-08-07 10:00', booked: false },
+      { id: 2, time: '2025-08-07 14:00', booked: true },
+      { id: 3, time: '2025-08-08 09:00', booked: false }
+    ]);
+    const [newSlotTime, setNewSlotTime] = useState('');
+    const [landingPage, setLandingPage] = useState({ 
+      logo: '', 
+      text: 'Welcome to our business!', 
+      pricing: [{ name: 'Standard Service', price: '50' }] 
+    });
+    const [newPricing, setNewPricing] = useState({ name: '', price: '' });
+
+    const addSlot = () => {
+      if (newSlotTime) {
+        setSlots([...slots, { id: Date.now(), time: newSlotTime, booked: false }]);
+        setNewSlotTime('');
+      }
+    };
+
+    const addPricing = () => {
+      if (newPricing.name && newPricing.price) {
+        setLandingPage({
+          ...landingPage,
+          pricing: [...landingPage.pricing, newPricing]
+        });
+        setNewPricing({ name: '', price: '' });
+      }
+    };
+
+    const logout = () => {
+      setUser(null);
+      removeItem('user');
+      setPage('login');
+    };
+
+    return (
+      <div className="min-h-screen bg-gray-50 p-4">
+        <div className="max-w-6xl mx-auto">
+          <div className="bg-white rounded-2xl shadow-lg p-8">
+            <div className="flex items-center justify-between mb-8">
+              <div>
+                <h1 className="text-3xl font-bold text-gray-900">Vendor Dashboard</h1>
+                <p className="text-gray-600 mt-2">Welcome, {businessName || 'Business Owner'}!</p>
+              </div>
+              <button
+                onClick={logout}
+                className="flex items-center space-x-2 bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-xl transition-colors"
+              >
+                <LogOut className="w-5 h-5" />
+                <span>Logout</span>
+              </button>
+            </div>
+
+            <div className="grid lg:grid-cols-2 gap-8">
+              {/* Slot Management */}
+              <div className="bg-blue-50 rounded-xl p-6">
+                <h2 className="text-xl font-semibold text-gray-900 mb-6 flex items-center">
+                  <Clock className="w-6 h-6 text-blue-600 mr-2" />
+                  Manage Time Slots
+                </h2>
+                
+                <div className="flex space-x-2 mb-6">
+                  <input
+                    type="datetime-local"
+                    value={newSlotTime}
+                    onChange={(e) => setNewSlotTime(e.target.value)}
+                    className="flex-1 px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                  <button
+                    onClick={addSlot}
+                    className="bg-blue-600 text-white px-4 py-2 rounded-xl hover:bg-blue-700 flex items-center space-x-2"
+                  >
+                    <Plus className="w-5 h-5" />
+                    <span>Add</span>
+                  </button>
+                </div>
+
+                <div className="space-y-3">
+                  {slots.map(slot => (
+                    <div key={slot.id} className="bg-white rounded-lg p-4 flex items-center justify-between shadow-sm">
+                      <div>
+                        <p className="font-medium text-gray-900">{slot.time}</p>
+                        <span className={`text-sm px-2 py-1 rounded-full ${slot.booked ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`}>
+                          {slot.booked ? 'Booked' : 'Available'}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Landing Page Management */}
+              <div className="bg-green-50 rounded-xl p-6">
+                <h2 className="text-xl font-semibold text-gray-900 mb-6 flex items-center">
+                  <Edit3 className="w-6 h-6 text-green-600 mr-2" />
+                  Landing Page Settings
+                </h2>
+
+                <div className="space-y-4 mb-6">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Logo URL</label>
+                    <input
+                      type="text"
+                      placeholder="https://example.com/logo.png"
+                      value={landingPage.logo}
+                      onChange={(e) => setLandingPage({ ...landingPage, logo: e.target.value })}
+                      className="w-full px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500"
+                    />
+                  </div>
+                  
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Welcome Text</label>
+                    <textarea
+                      placeholder="Welcome message for your customers"
+                      value={landingPage.text}
+                      onChange={(e) => setLandingPage({ ...landingPage, text: e.target.value })}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 h-24 resize-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="mb-6">
+                  <h3 className="font-medium text-gray-900 mb-3">Pricing</h3>
+                  <div className="flex space-x-2 mb-4">
+                    <input
+                      type="text"
+                      placeholder="Service name"
+                      value={newPricing.name}
+                      onChange={(e) => setNewPricing({ ...newPricing, name: e.target.value })}
+                      className="flex-1 px-3 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500"
+                    />
+                    <input
+                      type="number"
+                      placeholder="Price"
+                      value={newPricing.price}
+                      onChange={(e) => setNewPricing({ ...newPricing, price: e.target.value })}
+                      className="w-24 px-3 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500"
+                    />
+                    <button
+                      onClick={addPricing}
+                      className="bg-green-600 text-white px-3 py-2 rounded-xl hover:bg-green-700"
+                    >
+                      <Plus className="w-5 h-5" />
+                    </button>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    {landingPage.pricing.map((item, index) => (
+                      <div key={index} className="bg-white rounded-lg p-3 flex justify-between items-center shadow-sm">
+                        <span className="font-medium text-gray-900">{item.name}</span>
+                        <span className="text-green-600 font-semibold">${item.price}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <button className="w-full bg-green-600 text-white py-3 rounded-xl hover:bg-green-700 flex items-center justify-center space-x-2">
+                  <Save className="w-5 h-5" />
+                  <span>Save Changes</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // Booking Page
+  const BookingPage = () => {
+    const [businessNameInput, setBusinessNameInput] = useState('');
+    const [customerEmail, setCustomerEmail] = useState('');
+    const [slots, setSlots] = useState([]);
+    const [showSlots, setShowSlots] = useState(false);
+
+    const fetchSlots = () => {
+      // Mock slots data
+      setSlots([
+        { id: 1, time: '2025-08-07 10:00', booked: false },
+        { id: 2, time: '2025-08-07 14:00', booked: true },
+        { id: 3, time: '2025-08-08 09:00', booked: false },
+        { id: 4, time: '2025-08-08 16:00', booked: false }
+      ]);
+      setShowSlots(true);
+    };
+
+    const bookSlot = (slotId) => {
+      setSlots(slots.map(slot => 
+        slot.id === slotId ? { ...slot, booked: true } : slot
+      ));
+      alert('Slot booked successfully!');
+    };
+
+    const cancelSlot = (slotId) => {
+      setSlots(slots.map(slot => 
+        slot.id === slotId ? { ...slot, booked: false } : slot
+      ));
+      alert('Slot cancelled successfully!');
+    };
+
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-pink-50 p-4">
+        <div className="max-w-4xl mx-auto">
+          <div className="bg-white rounded-2xl shadow-xl p-8">
+            <div className="text-center mb-8">
+              <div className="inline-flex items-center justify-center w-16 h-16 bg-purple-100 rounded-full mb-4">
+                <Calendar className="w-8 h-8 text-purple-600" />
+              </div>
+              <h1 className="text-3xl font-bold text-gray-900 mb-2">Book Your Appointment</h1>
+              <p className="text-gray-600">Find and book available time slots</p>
+            </div>
+
+            <div className="space-y-6 mb-8">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Business Name</label>
+                <input
+                  type="text"
+                  placeholder="Enter the business name"
+                  value={businessNameInput}
+                  onChange={(e) => setBusinessNameInput(e.target.value)}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Your Email</label>
+                <input
+                  type="email"
+                  placeholder="Enter your email address"
+                  value={customerEmail}
+                  onChange={(e) => setCustomerEmail(e.target.value)}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                />
+              </div>
+
+              <button
+                onClick={fetchSlots}
+                className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white py-3 rounded-xl font-medium hover:from-purple-700 hover:to-pink-700 transform hover:scale-[1.02] transition-all duration-200"
+              >
+                Find Available Slots
+              </button>
+            </div>
+
+            {showSlots && (
+              <div className="bg-gray-50 rounded-xl p-6">
+                <h2 className="text-xl font-semibold text-gray-900 mb-6">Available Time Slots</h2>
+                <div className="grid md:grid-cols-2 gap-4">
+                  {slots.map(slot => (
+                    <div key={slot.id} className="bg-white rounded-lg p-4 border border-gray-200 flex items-center justify-between">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                          <Clock className="w-5 h-5 text-blue-600" />
+                        </div>
+                        <div>
+                          <p className="font-medium text-gray-900">{slot.time}</p>
+                          <span className={`text-sm px-2 py-1 rounded-full ${slot.booked ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`}>
+                            {slot.booked ? 'Booked' : 'Available'}
+                          </span>
+                        </div>
+                      </div>
+                      
+                      {!slot.booked ? (
+                        <button
+                          onClick={() => bookSlot(slot.id)}
+                          className="bg-green-600 text-white px-4 py-2 rounded-xl hover:bg-green-700 transition-colors"
+                        >
+                          Book Now
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => cancelSlot(slot.id)}
+                          className="bg-red-600 text-white px-4 py-2 rounded-xl hover:bg-red-700 transition-colors"
+                        >
+                          Cancel
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="mt-8 text-center">
+              <button
+                onClick={() => setPage('login')}
+                className="inline-flex items-center space-x-2 text-gray-600 hover:text-gray-800 transition-colors"
+              >
+                <X className="w-5 h-5" />
+                <span>Back to Login</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // Render the appropriate component
+  if (page === 'login') return <Login />;
+  if (page === 'register') return <Register />;
+  if (page === 'superAdmin') return <SuperAdminPanel />;
+  if (page === 'vendorAdmin') return <VendorAdminPanel />;
+  if (page === 'booking') return <BookingPage />;
+
+  return null;
+};
+
+export default App;

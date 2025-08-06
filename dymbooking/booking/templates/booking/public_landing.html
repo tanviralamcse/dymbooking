@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ business.name }} - Book Your Appointment</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+    <style>
+        .slot-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        .loading {
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 via-white to-indigo-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-6">
+                <div class="flex items-center">
+                    {% if landing_page.logo %}
+                        <img src="{{ landing_page.logo }}" alt="{{ business.name }}" class="h-12 w-auto mr-4">
+                    {% endif %}
+                    <h1 class="text-2xl font-bold text-gray-900">{{ business.name }}</h1>
+                </div>
+                <div class="text-sm text-gray-500">
+                    Book your appointment online
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid lg:grid-cols-2 gap-12">
+            <!-- Business Information -->
+            <div class="space-y-8">
+                <div class="bg-white rounded-2xl shadow-lg p-8">
+                    <h2 class="text-3xl font-bold text-gray-900 mb-6">Welcome to {{ business.name }}</h2>
+                    
+                    {% if landing_page.text %}
+                        <div class="prose prose-lg text-gray-600 mb-8">
+                            {{ landing_page.text|linebreaks }}
+                        </div>
+                    {% endif %}
+
+                    {% if landing_page.pricing %}
+                        <div class="space-y-4">
+                            <h3 class="text-xl font-semibold text-gray-900">Our Services</h3>
+                            <div class="grid gap-4">
+                                {% for service in landing_page.pricing %}
+                                    <div class="flex justify-between items-center p-4 bg-gray-50 rounded-lg">
+                                        <span class="font-medium text-gray-900">{{ service.name }}</span>
+                                        <span class="text-lg font-bold text-blue-600">{{ service.price }}</span>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Booking Section -->
+            <div class="space-y-8">
+                <div class="bg-white rounded-2xl shadow-lg p-8">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6">Book Your Appointment</h2>
+                    
+                    <!-- Customer Information Form -->
+                    <form id="bookingForm" class="space-y-6 mb-8">
+                        <div>
+                            <label for="customerName" class="block text-sm font-medium text-gray-700 mb-2">
+                                Your Name *
+                            </label>
+                            <input type="text" id="customerName" name="customerName" required
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        
+                        <div>
+                            <label for="customerEmail" class="block text-sm font-medium text-gray-700 mb-2">
+                                Email Address *
+                            </label>
+                            <input type="email" id="customerEmail" name="customerEmail" required
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                    </form>
+
+                    <!-- Available Slots -->
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Available Time Slots</h3>
+                        <div id="slotsContainer" class="grid gap-3">
+                            {% for slot in slots %}
+                                <button onclick="bookSlot({{ slot.id }}, '{{ slot.time }}')"
+                                        class="slot-card w-full p-4 text-left border border-gray-200 rounded-xl hover:border-blue-300 transition-all duration-200 bg-white">
+                                    <div class="flex justify-between items-center">
+                                        <span class="font-medium text-gray-900">{{ slot.time }}</span>
+                                        <span class="text-sm text-blue-600 font-medium">Available</span>
+                                    </div>
+                                </button>
+                            {% empty %}
+                                <div class="text-center py-8 text-gray-500">
+                                    <p>No available slots at the moment.</p>
+                                    <p class="text-sm mt-2">Please check back later or contact us directly.</p>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-md mx-4">
+            <div class="text-center">
+                <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 mb-2">Booking Confirmed!</h3>
+                <p class="text-gray-600 mb-6">Your appointment has been successfully booked. You'll receive a confirmation email shortly.</p>
+                <button onclick="closeSuccessModal()" 
+                        class="w-full bg-blue-600 text-white py-3 rounded-xl font-medium hover:bg-blue-700 transition-colors">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-md mx-4 text-center">
+            <div class="loading w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full mx-auto mb-4"></div>
+            <p class="text-gray-600">Processing your booking...</p>
+        </div>
+    </div>
+
+    <script>
+        const businessName = '{{ business.name }}';
+        const apiUrl = 'http://localhost:8000/api';
+
+        function showLoading() {
+            document.getElementById('loadingOverlay').classList.remove('hidden');
+            document.getElementById('loadingOverlay').classList.add('flex');
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.add('hidden');
+            document.getElementById('loadingOverlay').classList.remove('flex');
+        }
+
+        function showSuccessModal() {
+            document.getElementById('successModal').classList.remove('hidden');
+            document.getElementById('successModal').classList.add('flex');
+        }
+
+        function closeSuccessModal() {
+            document.getElementById('successModal').classList.add('hidden');
+            document.getElementById('successModal').classList.remove('flex');
+        }
+
+        async function bookSlot(slotId, slotTime) {
+            const customerName = document.getElementById('customerName').value;
+            const customerEmail = document.getElementById('customerEmail').value;
+
+            if (!customerName || !customerEmail) {
+                alert('Please fill in your name and email address.');
+                return;
+            }
+
+            showLoading();
+
+            try {
+                const response = await axios.post(`${apiUrl}/public/${businessName}/book/`, {
+                    slot_id: slotId,
+                    customer_name: customerName,
+                    customer_email: customerEmail
+                });
+
+                hideLoading();
+                
+                if (response.data.success) {
+                    showSuccessModal();
+                    // Remove the booked slot from the UI
+                    const slotButton = document.querySelector(`[onclick="bookSlot(${slotId}, '${slotTime}')"]`);
+                    if (slotButton) {
+                        slotButton.remove();
+                    }
+                } else {
+                    alert('Booking failed. Please try again.');
+                }
+            } catch (error) {
+                hideLoading();
+                console.error('Booking error:', error);
+                alert(error.response?.data?.error || 'Booking failed. Please try again.');
+            }
+        }
+
+        // Refresh available slots every 30 seconds
+        setInterval(async () => {
+            try {
+                const response = await axios.get(`${apiUrl}/public/${businessName}/slots/`);
+                const slotsContainer = document.getElementById('slotsContainer');
+                
+                if (response.data.slots.length === 0) {
+                    slotsContainer.innerHTML = `
+                        <div class="text-center py-8 text-gray-500">
+                            <p>No available slots at the moment.</p>
+                            <p class="text-sm mt-2">Please check back later or contact us directly.</p>
+                        </div>
+                    `;
+                } else {
+                    // Update slots dynamically
+                    slotsContainer.innerHTML = response.data.slots.map(slot => `
+                        <button onclick="bookSlot(${slot.id}, '${slot.time}')"
+                                class="slot-card w-full p-4 text-left border border-gray-200 rounded-xl hover:border-blue-300 transition-all duration-200 bg-white">
+                            <div class="flex justify-between items-center">
+                                <span class="font-medium text-gray-900">${slot.time}</span>
+                                <span class="text-sm text-blue-600 font-medium">Available</span>
+                            </div>
+                        </button>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error refreshing slots:', error);
+            }
+        }, 30000);
+    </script>
+</body>
+</html> 
